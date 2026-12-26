@@ -1,0 +1,4 @@
+﻿Modelo,AUC-ROC,Accuracy,Precision,Recall,F1-Score
+Random Forest,0.607,0.777,0.051,0.417,0.09
+Regresión Logística,0.639,0.347,0.036,0.917,0.069
+Gradient Boosting,0.635,0.724,0.041,0.417,0.074
