@@ -39,7 +39,6 @@ RUTA_CSV = CARPETA_PROYECTO / "data" / "procesada" / "dataset_hipotiroidismo_fin
 
 UMBRAL_DECISION = 0.15
 BANDA_INTERMEDIO = 0.40
-REFERIDAS_ESPERADAS = 0.22
 FILAS_COLA = 10
 DIAS_ALERTA_PENDIENTE = 14
 
@@ -70,8 +69,8 @@ FILTRO_ESTADO = {
 }
 
 ORIGENES = {
-    "Registros clínicos": False,
-    "Incluir registros NHANES": True,
+    "Todos los registros": True,
+    "Solo registros clínicos": False,
 }
 
 INDICADORES_DESTACADOS = [
@@ -311,12 +310,14 @@ def render():
     if df.empty:
         st.info(
             "No hay evaluaciones en este periodo. Registra una paciente en «Nuevo análisis» "
-            "o elige «Incluir registros NHANES» en Origen."
+            "o elige «Todos los registros» en Origen."
         )
         return
 
     total = len(df)
     n_requieren = int(df["requiere_prueba"].sum())
+    n_intermedio = int(((df["probabilidad_riesgo"] >= UMBRAL_DECISION) & (df["probabilidad_riesgo"] < BANDA_INTERMEDIO)).sum())
+    n_elevado = int((df["probabilidad_riesgo"] >= BANDA_INTERMEDIO).sum())
     pendientes = df[df["estado"] == ESTADO_PENDIENTE]
     n_pendientes = len(pendientes)
     limite_alerta = pd.Timestamp.now() - pd.Timedelta(days=DIAS_ALERTA_PENDIENTE)
@@ -337,10 +338,10 @@ def render():
     with c2:
         st.markdown(
             kpi_card(
-                "Referidas a laboratorio",
+                "Requieren TSH + T4 libre",
                 f"{n_requieren:,} · {n_requieren / total:.0%}",
                 color_valor=COLOR_ACENTO,
-                detalle=f"Esperado: ≈{REFERIDAS_ESPERADAS:.0%}",
+                detalle=f"Intermedio {n_intermedio:,} · Elevado {n_elevado:,}",
             ),
             unsafe_allow_html=True,
         )

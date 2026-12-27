@@ -32,6 +32,13 @@ VERSION_MODELO = "v4"
 crear_tablas(RUTA_DB)
 
 
+CAMPOS_FORMULARIO = [
+    "campo_nombre", "campo_edad", "campo_ratio_ingreso", "campo_etnia",
+    "campo_colesterol", "campo_hdl", "campo_ldl", "campo_imc", "campo_circunferencia",
+    "campo_trigliceridos", "campo_glucosa", "campo_insulina", "campo_hba1c",
+]
+
+
 @st.cache_resource
 def cargar_modelo():
     return entrenar_modelo()
@@ -39,6 +46,10 @@ def cargar_modelo():
 
 def render():
     modelo, columnas_modelo = cargar_modelo()
+
+    if st.session_state.pop("limpiar_registro", False):
+        for campo in CAMPOS_FORMULARIO:
+            st.session_state.pop(campo, None)
 
     inject_css()
     st.markdown(f"""
@@ -70,7 +81,7 @@ def render():
     ), unsafe_allow_html=True)
     st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
 
-    with st.form("registro_paciente_form", clear_on_submit=True):
+    with st.form("registro_paciente_form", clear_on_submit=False):
         st.subheader("Datos demográficos")
 
         nombre = st.text_input("Nombre (opcional)", key="campo_nombre")
@@ -109,8 +120,20 @@ def render():
         with col_limpiar:
             limpiar_button = st.form_submit_button(label="Limpiar formulario", width="stretch")
 
-        if submit_button:
-            # Traducir las selecciones de vuelta a los valores que usa el modelo
+        faltantes = [
+            etiqueta for etiqueta, valor in [
+                ("colesterol total", colesterol), ("HDL", hdl), ("LDL", ldl),
+                ("circunferencia de cintura", circunferencia_cintura), ("triglicéridos", trigliceridos),
+                ("glucosa", glucosa), ("insulina", insulina), ("HbA1c", hba1c),
+            ]
+            if valor <= 0
+        ]
+
+        if submit_button and faltantes:
+            st.error("Completa estos campos antes de evaluar: " + ", ".join(faltantes) + ".")
+
+        if submit_button and not faltantes:
+            # Preparar datos
             etnia_codigo = [codigo for codigo, texto in ETNIAS.items() if texto == etnia_label][0]
             ratio_ingreso_valor = RATIO_INGRESO_POBREZA[ratio_ingreso_label]
 
@@ -160,7 +183,7 @@ def render():
             conexion.commit()
             conexion.close()
 
-            # Mostrar resultado con las 3 bandas visuales de riesgo
+            # Mostrar resultado
             if probabilidad < 0.15:
                 color, etiqueta = COLOR_RIESGO_BAJO, "Riesgo bajo"
                 recomendacion = "No se identifican indicios relevantes de riesgo. Se recomienda seguimiento de rutina en próximos controles."
@@ -189,4 +212,5 @@ def render():
             """).strip(), unsafe_allow_html=True)
 
     if limpiar_button:
-        st.info("Formulario limpiado.")
+        st.session_state["limpiar_registro"] = True
+        st.rerun()

@@ -326,7 +326,7 @@ def render():
                 <div class="hc-lbl">Prevalencia por etnia</div>
                 <div style="display:flex; flex-direction:column; gap:12px;">{contenido_etnias}</div>
                 <p style="margin:14px 0 0 0; font-size:12px; color:{COLOR_TEXTO_SECUNDARIO}; line-height:1.5;">
-                    La etnia pesa 37% en el modelo (28% solo «Blanca no hispana»): conviene ver de dónde sale.
+                    La etnia es la variable con más peso en el modelo (37% en conjunto).
                 </p>
             </div>
             """),

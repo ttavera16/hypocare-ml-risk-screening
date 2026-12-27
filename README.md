@@ -5,6 +5,8 @@ Machine-learning screening aid that estimates the risk of **subclinical hypothyr
 Built as a capstone project for the *Tecnólogo en Analítica y Ciencia de los Datos* program at ITLA (Dominican Republic, 2026).
 
 > **Research prototype — not a diagnostic tool.** Results support, and never replace, clinical judgment.
+>
+> The app interface is in Spanish, since it was designed for clinics in the Dominican Republic.
 
 ![Screening panel](docs/screenshots/panel-tamizaje.png)
 
@@ -20,6 +22,9 @@ Built as a capstone project for the *Tecnólogo en Analítica y Ciencia de los D
 <p>
   <img src="docs/screenshots/explorador-nhanes.png" width="49%" alt="NHANES explorer">
   <img src="docs/screenshots/nuevo-analisis.png" width="49%" alt="New analysis result">
+</p>
+<p>
+  <img src="docs/screenshots/ficha-paciente.png" width="49%" alt="Patient record">
 </p>
 
 ## Model

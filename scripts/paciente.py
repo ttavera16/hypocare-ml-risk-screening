@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sqlite3
 
+import pandas as pd
 import streamlit as st
 
 from styles import (
@@ -151,7 +152,12 @@ def render():
     etiqueta_riesgo, color_riesgo = clasificar_riesgo(probabilidad)
     nivel = {"Riesgo bajo": "bajo", "Riesgo intermedio": "intermedio"}.get(etiqueta_riesgo, "alto")
     nombre_mostrar = escape(datos["nombre"]) if datos["nombre"] else "Paciente sin nombre"
-    origen = f"NHANES {datos['ciclo']}" if datos["ciclo"] else "Registro clínico"
+    if datos["ciclo"]:
+        detalle_registro = f"Registro NHANES {datos['ciclo']}"
+    else:
+        fecha = pd.to_datetime(datos["fecha_evaluacion"], errors="coerce")
+        fecha_texto = fecha.strftime("%d/%m/%Y") if pd.notna(fecha) else "sin fecha"
+        detalle_registro = f"Evaluada {fecha_texto} · Registro clínico"
     etnia_legible = ETNIAS.get(datos["etnia"], datos["etnia"] or "Sin dato")
 
     st.markdown(_limpio(f"""
@@ -160,7 +166,7 @@ def render():
         <div>
             <div style="font-family:{FUENTE_TITULOS}; font-size:28px; font-weight:700; line-height:1.2;">{nombre_mostrar}</div>
             <div style="font-family:{FUENTE_DATOS}; font-size:13px; color:#AEB9B4; margin-top:6px;">
-                PAC-{datos['id_paciente']:04d} · Evaluada {datos['fecha_evaluacion']} · {origen}
+                PAC-{datos['id_paciente']:04d} · {detalle_registro}
             </div>
         </div>
         {badge_riesgo(nivel)}
